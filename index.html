@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juego del Impostor - Versión Fútbol</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 20px;
+      background: #1a1a1a;
+      color: white;
+    }
+    .hidden { display: none; }
+    button {
+      font-size: 1.2em;
+      padding: 10px 20px;
+      margin-top: 20px;
+      border: none;
+      border-radius: 8px;
+      background: #00b894;
+      color: white;
+      cursor: pointer;
+    }
+    #message {
+      font-size: 1.5em;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Juego del Impostor - Fútbol</h1>
+
+  <div id="setup">
+    <label for="numPlayers">¿Cuántos jugadores son?</label>
+    <input type="number" id="numPlayers" min="3" max="20" value="5" />
+    <br />
+    <button onclick="iniciarJuego()">Iniciar Juego</button>
+  </div>
+
+  <div id="juego" class="hidden">
+    <div id="contador"></div>
+    <button id="btnMostrar" onclick="mostrarRol()">Comenzar</button>
+    <div id="message"></div>
+    <button id="btnReiniciar" class="hidden" onclick="reiniciarJuego()">Volver a jugar</button>
+  </div>
+
+  <script>
+    const jugadoresFamosos = [
+      "Lionel Messi", "Cristiano Ronaldo", "Kylian Mbappé", 
+      "Erling Haaland", "Neymar Jr.", "Kevin De Bruyne", 
+      "Vinícius Jr.", "Jude Bellingham", "Mohamed Salah",
+      "Rodri", "Harry Kane", "Antoine Griezmann", "Luka Modrić",
+      "Pedri", "Frenkie de Jong", "Robert Lewandowski", "João Félix",
+      "Phil Foden", "Bukayo Saka", "Jamal Musiala", "Kai Havertz",
+      "Trent Alexander-Arnold", "Marcus Rashford", "Gavi", 
+      "Eduardo Camavinga", "Declan Rice", "Ousmane Dembélé",
+      "Riyad Mahrez", "Achraf Hakimi", "Lautaro Martínez", "Emiliano Martínez", 
+      "Cristian Romero", "Lisandro Martínez", "Ángel Di María", "Enzo Fernández", 
+      "Julián Álvarez", "Darwin Núñez", "Federico Valverde", "Mason Mount",
+      "Thiago Silva", "Raphaël Varane", "Joshua Kimmich", "Dayot Upamecano",
+      "Sergio Ramos", "Marquinhos", "André Onana", "Victor Osimhen",
+      "Khvicha Kvaratskhelia", "Alejandro Garnacho", "Florian Wirtz",
+      "Dusan Vlahovic", "Randal Kolo Muani", "Derlis Gonzalez", "Cecilio Dominguez"
+    ];
+
+    let numJugadores;
+    let jugadorActual = 0;
+    let roles = [];
+    let jugadorElegido;
+
+    function iniciarJuego() {
+      numJugadores = parseInt(document.getElementById("numPlayers").value);
+      if (numJugadores < 3) {
+        alert("Mínimo 3 jugadores para que haya impostor.");
+        return;
+      }
+
+      jugadorElegido = jugadoresFamosos[Math.floor(Math.random() * jugadoresFamosos.length)];
+      const impostorIndex = Math.floor(Math.random() * numJugadores);
+
+      roles = Array(numJugadores).fill(jugadorElegido);
+      roles[impostorIndex] = "Sos el IMPOSTOR";
+
+      document.getElementById("setup").classList.add("hidden");
+      document.getElementById("juego").classList.remove("hidden");
+      document.getElementById("btnReiniciar").classList.add("hidden");
+      document.getElementById("btnMostrar").classList.remove("hidden");
+      document.getElementById("btnMostrar").disabled = false;
+
+      jugadorActual = 0;
+      document.getElementById("message").innerText = "Jugador 1: Tocá para ver tu rol.";
+    }
+
+    function mostrarRol() {
+      const mensaje = roles[jugadorActual];
+      document.getElementById("message").innerText = mensaje;
+      document.getElementById("btnMostrar").disabled = true;
+
+      let contador = 5;
+      document.getElementById("contador").innerText = `Ocultando en ${contador}...`;
+
+      const interval = setInterval(() => {
+        contador--;
+        document.getElementById("contador").innerText = `Ocultando en ${contador}...`;
+        if (contador === 0) {
+          clearInterval(interval);
+          document.getElementById("message").innerText = "";
+          jugadorActual++;
+
+          if (jugadorActual < numJugadores) {
+            document.getElementById("btnMostrar").disabled = false;
+            document.getElementById("message").innerText = `Jugador ${jugadorActual + 1}: Tocá para ver tu rol.`;
+            document.getElementById("contador").innerText = "";
+          } else {
+            document.getElementById("message").innerText = `Todos tienen su rol. ¡A jugar!`;
+            document.getElementById("btnMostrar").classList.add("hidden");
+            document.getElementById("btnReiniciar").classList.remove("hidden");
+            document.getElementById("contador").innerText = "";
+          }
+        }
+      }, 1000);
+    }
+
+    function reiniciarJuego() {
+      document.getElementById("setup").classList.remove("hidden");
+      document.getElementById("juego").classList.add("hidden");
+      document.getElementById("btnReiniciar").classList.add("hidden");
+      document.getElementById("btnMostrar").classList.remove("hidden");
+      document.getElementById("btnMostrar").disabled = false;
+      document.getElementById("contador").innerText = "";
+      document.getElementById("message").innerText = "";
+      jugadorActual = 0;
+      roles = [];
+      jugadorElegido = null;
+    }
+  </script>
+</body>
+</html>
